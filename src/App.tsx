@@ -1,39 +1,47 @@
+import React, { Suspense, lazy } from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext';
 import { AppLayout } from './components/layout/AppLayout';
 import { RoleGuard } from './components/common/RoleGuard';
-
-// Direct Page Imports
-import { LandingPage } from './pages/LandingPage';
-import { Login } from './pages/Login';
-import { Dashboard } from './pages/Dashboard';
-import { ProposalsPage } from './pages/ProposalsPage';
-import { NewProposalWizard } from './components/proposals/NewProposalWizard';
-import { Projects } from './pages/Projects';
-import { ProjectDetails } from './pages/ProjectDetails';
-import { LandParcels } from './pages/LandParcels';
-import { AcquisitionWorkflowPage } from './pages/AcquisitionWorkflowPage';
-import { GISMapPage } from './pages/GISMapPage';
-import { NotificationsPage } from './pages/NotificationsPage';
-import { AwardsPage } from './pages/AwardsPage';
-import { CompensationPage } from './pages/CompensationPage';
-import { AffectedFamiliesPage } from './pages/AffectedFamiliesPage';
-import { RRBenefitsPage } from './pages/RRBenefitsPage';
-import { SIAPage } from './pages/SIAPage';
-import { GrievancesPage } from './pages/GrievancesPage';
-import { Sec15HearingsPage } from './pages/Sec15HearingsPage';
-import { PossessionPage } from './pages/PossessionPage';
-import { DocumentsPage } from './pages/DocumentsPage';
-import { ReportsPage } from './pages/ReportsPage';
-import { AnalyticsPage } from './pages/AnalyticsPage';
-import { AlertsPage } from './pages/AlertsPage';
-import { AuditTrail } from './pages/AuditTrail';
-import { AdministrationPage } from './pages/AdministrationPage';
-import { FieldVerificationPage } from './pages/FieldVerificationPage';
-import { CitizenDashboard } from './components/dashboards/CitizenDashboard';
 import { useAuth } from './context/AuthContext';
 import { LogOut } from 'lucide-react';
 import { ErrorBoundary } from './components/common/ErrorBoundary';
+
+// Lazy-loaded page components for route code-splitting
+const LandingPage = lazy(() => import('./pages/LandingPage').then(m => ({ default: m.LandingPage })));
+const Login = lazy(() => import('./pages/Login').then(m => ({ default: m.Login })));
+const Dashboard = lazy(() => import('./pages/Dashboard').then(m => ({ default: m.Dashboard })));
+const ProposalsPage = lazy(() => import('./pages/ProposalsPage').then(m => ({ default: m.ProposalsPage })));
+const NewProposalWizard = lazy(() => import('./components/proposals/NewProposalWizard').then(m => ({ default: m.NewProposalWizard })));
+const Projects = lazy(() => import('./pages/Projects').then(m => ({ default: m.Projects })));
+const ProjectDetails = lazy(() => import('./pages/ProjectDetails').then(m => ({ default: m.ProjectDetails })));
+const LandParcels = lazy(() => import('./pages/LandParcels').then(m => ({ default: m.LandParcels })));
+const AcquisitionWorkflowPage = lazy(() => import('./pages/AcquisitionWorkflowPage').then(m => ({ default: m.AcquisitionWorkflowPage })));
+const GISMapPage = lazy(() => import('./pages/GISMapPage').then(m => ({ default: m.GISMapPage })));
+const NotificationsPage = lazy(() => import('./pages/NotificationsPage').then(m => ({ default: m.NotificationsPage })));
+const AwardsPage = lazy(() => import('./pages/AwardsPage').then(m => ({ default: m.AwardsPage })));
+const CompensationPage = lazy(() => import('./pages/CompensationPage').then(m => ({ default: m.CompensationPage })));
+const AffectedFamiliesPage = lazy(() => import('./pages/AffectedFamiliesPage').then(m => ({ default: m.AffectedFamiliesPage })));
+const RRBenefitsPage = lazy(() => import('./pages/RRBenefitsPage').then(m => ({ default: m.RRBenefitsPage })));
+const SIAPage = lazy(() => import('./pages/SIAPage').then(m => ({ default: m.SIAPage })));
+const GrievancesPage = lazy(() => import('./pages/GrievancesPage').then(m => ({ default: m.GrievancesPage })));
+const Sec15HearingsPage = lazy(() => import('./pages/Sec15HearingsPage').then(m => ({ default: m.Sec15HearingsPage })));
+const PossessionPage = lazy(() => import('./pages/PossessionPage').then(m => ({ default: m.PossessionPage })));
+const DocumentsPage = lazy(() => import('./pages/DocumentsPage').then(m => ({ default: m.DocumentsPage })));
+const ReportsPage = lazy(() => import('./pages/ReportsPage').then(m => ({ default: m.ReportsPage })));
+const AnalyticsPage = lazy(() => import('./pages/AnalyticsPage').then(m => ({ default: m.AnalyticsPage })));
+const AlertsPage = lazy(() => import('./pages/AlertsPage').then(m => ({ default: m.AlertsPage })));
+const AuditTrail = lazy(() => import('./pages/AuditTrail').then(m => ({ default: m.AuditTrail })));
+const AdministrationPage = lazy(() => import('./pages/AdministrationPage').then(m => ({ default: m.AdministrationPage })));
+const FieldVerificationPage = lazy(() => import('./pages/FieldVerificationPage').then(m => ({ default: m.FieldVerificationPage })));
+const CitizenDashboard = lazy(() => import('./components/dashboards/CitizenDashboard').then(m => ({ default: m.CitizenDashboard })));
+
+export const PageLoadingFallback: React.FC = () => (
+  <div data-testid="route-loading-fallback" className="flex flex-col items-center justify-center min-h-[400px] p-8 text-slate-500">
+    <div className="inline-block w-8 h-8 border-2 border-[#0B3559] border-t-transparent rounded-full animate-spin mb-2" />
+    <p className="text-xs font-semibold">Loading Bhoomisetu Module...</p>
+  </div>
+);
 
 function CitizenViewPage() {
   const { user, logout } = useAuth();
@@ -86,7 +94,8 @@ export function App() {
     <ErrorBoundary>
       <AuthProvider>
         <BrowserRouter>
-          <Routes>
+          <Suspense fallback={<PageLoadingFallback />}>
+            <Routes>
             <Route path="/" element={<LandingPage />} />
             <Route path="/login" element={<Login />} />
             <Route
@@ -289,7 +298,8 @@ export function App() {
 
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
-        </BrowserRouter>
+        </Suspense>
+      </BrowserRouter>
       </AuthProvider>
     </ErrorBoundary>
   );

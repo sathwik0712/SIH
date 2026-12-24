@@ -1,4 +1,5 @@
 import { Proposal, ProposalStatus, ScrutinyChecklist } from '../types/proposal';
+import { convertProposalToProject } from '../data/seedProjects';
 
 const STORAGE_KEY = 'bhoomisetu_proposals_store_v1';
 
@@ -346,6 +347,10 @@ export function updateProposalStatus(
     newStatus,
     remarks,
   });
+
+  if (newStatus === 'CENTRAL_APPROVED' || newStatus === 'CONVERTED_TO_PROJECT') {
+    convertProposalToProject(target);
+  }
 
   proposals[idx] = target;
   saveStoredProposals(proposals);

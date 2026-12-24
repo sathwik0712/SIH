@@ -416,11 +416,98 @@ export const SEED_PROJECTS: AuthenticProject[] = [
   }
 ];
 
+const PROJECTS_STORAGE_KEY = 'bhoomisetu_projects_store_v1';
+let memoryCustomProjects: AuthenticProject[] = [];
+
+export function getCustomProjects(): AuthenticProject[] {
+  if (typeof window === 'undefined' || !window.localStorage) {
+    return memoryCustomProjects;
+  }
+  try {
+    const saved = localStorage.getItem(PROJECTS_STORAGE_KEY);
+    if (saved) {
+      return JSON.parse(saved);
+    }
+  } catch (e) {
+    console.error('Failed to parse projects store', e);
+  }
+  return memoryCustomProjects;
+}
+
+export function saveAuthenticProject(project: AuthenticProject): AuthenticProject[] {
+  const current = getCustomProjects();
+  const idx = current.findIndex(p => p.id === project.id || p.projectCode === project.projectCode);
+  let updated: AuthenticProject[];
+  if (idx >= 0) {
+    updated = [...current];
+    updated[idx] = project;
+  } else {
+    updated = [project, ...current];
+  }
+  memoryCustomProjects = updated;
+  if (typeof window !== 'undefined' && window.localStorage) {
+    localStorage.setItem(PROJECTS_STORAGE_KEY, JSON.stringify(updated));
+  }
+  return updated;
+}
+
+export function convertProposalToProject(proposal: any): AuthenticProject {
+  const existing = getAuthenticProjects().find(
+    p => p.projectCode === proposal.proposalNumber || p.id === proposal.id || String(p.id) === String(proposal.id)
+  );
+  if (existing) return existing;
+
+  const newProject: AuthenticProject = {
+    id: proposal.id,
+    projectCode: proposal.proposalNumber,
+    projectName: proposal.title,
+    ministryAgency: proposal.requiringBody || 'Government of India',
+    acquiringAuthority: proposal.requiringBody || 'Land Acquiring Authority',
+    state: proposal.state,
+    districts: proposal.districts || [],
+    taluksCount: 1,
+    villagesCount: proposal.villagesCount || 1,
+    landExtent: {
+      privatePattaHa: proposal.landExtent?.privateHa ?? 0,
+      govtLandHa: proposal.landExtent?.govtHa ?? 0,
+      forestProtectedHa: proposal.landExtent?.forestHa ?? 0,
+      totalHa: proposal.landExtent?.totalHa ?? 0,
+    },
+    totalBudgetCr: proposal.budget?.totalCostCr ?? 0,
+    disbursedBudgetCr: 0,
+    acquisitionStage: 'Proposal (Sec 4)',
+    status: 'ON_TRACK',
+    progressPercentage: 10,
+    totalParcels: 50,
+    verifiedParcels: 0,
+    targetCompletionDate: '2027-12-31',
+    overallVarianceDays: 0,
+    slaCountdownDays: 365,
+    description: `Inducted live acquisition project from proposal ${proposal.proposalNumber}`,
+    notificationDate: proposal.adminSanctionDate || new Date().toISOString().split('T')[0],
+    totalAffectedFamilies: 0,
+    rehabilitatedFamilies: 0,
+    milestones: [],
+  };
+
+  saveAuthenticProject(newProject);
+  return newProject;
+}
+
 export function getAuthenticProjects(): AuthenticProject[] {
-  return SEED_PROJECTS;
+  const custom = getCustomProjects();
+  // Merge SEED_PROJECTS with custom store, prioritizing custom entries if matching ID/code
+  const merged = [...custom];
+  for (const seed of SEED_PROJECTS) {
+    if (!merged.some(p => p.id === seed.id || p.projectCode === seed.projectCode)) {
+      merged.push(seed);
+    }
+  }
+  return merged;
 }
 
 export function getAuthenticProjectById(id: number | string): AuthenticProject | undefined {
+  const allProjects = getAuthenticProjects();
   const numId = Number(id);
-  return SEED_PROJECTS.find(p => p.id === numId || p.projectCode === id);
+  return allProjects.find(p => p.id === id || p.id === numId || String(p.id) === String(id) || p.projectCode === id);
 }

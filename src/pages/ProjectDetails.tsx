@@ -7,8 +7,16 @@ import { ProjectTimelineGantt } from '../components/projects/ProjectTimelineGant
 import { PredictiveAnalyticsCard } from '../components/analytics/PredictiveAnalyticsCard';
 import { DocumentVersionManager } from '../components/documents/DocumentVersionManager';
 import { StatusBadge } from '../components/common/StatusBadge';
-import { ArrowLeft, MapPin, Building2, Calendar, FileText, Download } from 'lucide-react';
+import { ArrowLeft, MapPin, Building2, Calendar, Download } from 'lucide-react';
 import { jsPDF } from 'jspdf';
+import { LandParcels } from './LandParcels';
+import { AcquisitionWorkflowPage } from './AcquisitionWorkflowPage';
+import { NotificationsPage } from './NotificationsPage';
+import { AwardsPage } from './AwardsPage';
+import { CompensationPage } from './CompensationPage';
+import { RRBenefitsPage } from './RRBenefitsPage';
+import { PossessionPage } from './PossessionPage';
+import { AuditTrail } from './AuditTrail';
 
 export const ProjectDetails: React.FC = () => {
   const { id } = useParams<{ id: string }>();
@@ -262,13 +270,14 @@ export const ProjectDetails: React.FC = () => {
             <DocumentVersionManager projectCode={project.projectCode} />
           )}
 
-          {activeTab !== 'overview' && activeTab !== 'documents' && (
-            <div className="p-8 text-center bg-slate-50 rounded border border-dashed border-slate-300 text-slate-500">
-              <FileText className="w-8 h-8 mx-auto text-slate-400 mb-2" />
-              <p className="font-semibold text-slate-700">Module Scaffolding Active: {tabs.find(t => t.id === activeTab)?.label}</p>
-              <p className="text-xs text-slate-400 mt-1">This workspace tab is integrated with single-source-of-truth data.</p>
-            </div>
-          )}
+          {activeTab === 'parcels' && <LandParcels />}
+          {activeTab === 'workflow' && <AcquisitionWorkflowPage />}
+          {activeTab === 'notifications' && <NotificationsPage />}
+          {activeTab === 'awards' && <AwardsPage />}
+          {activeTab === 'compensation' && <CompensationPage />}
+          {activeTab === 'randr' && <RRBenefitsPage />}
+          {activeTab === 'possession' && <PossessionPage />}
+          {activeTab === 'audit' && <AuditTrail />}
         </div>
       </div>
     </div>
